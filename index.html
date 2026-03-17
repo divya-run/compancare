@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareCompanion Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f6f4ef;--s:#fff;--s2:#f0ede6;--b:#e0dbd0;--b2:#c5bfb0;
+  --t:#1a1714;--t2:#6b6559;--t3:#aaa499;
+  --teal:#1a7a6e;--teal-bg:#e8f5f3;
+  --amber:#b5620c;--amber-bg:#fef3e7;
+  --red:#b91c1c;--red-bg:#fef2f2;
+  --green:#166534;--green-bg:#f0fdf4;
+  --r:12px;--rsm:8px;
+  --sh:0 1px 3px rgba(0,0,0,.07),0 4px 20px rgba(0,0,0,.05);
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t);min-height:100vh}
+
+header{background:var(--s);border-bottom:1px solid var(--b);height:58px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.logo{display:flex;align-items:center;gap:10px}
+.lm{width:32px;height:32px;background:var(--teal);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.ln{font-size:16px;font-weight:600;letter-spacing:-.3px}.ln em{color:var(--teal);font-style:normal}
+.hpills{display:flex;gap:7px}
+.pill{font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;border:1px solid;letter-spacing:.3px}
+.pt{background:var(--teal-bg);color:var(--teal);border-color:#9dd4ce}
+.pa{background:var(--amber-bg);color:var(--amber);border-color:#fcd9a0}
+.pg{background:var(--s2);color:var(--t2);border-color:var(--b2)}
+.conn{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--t2)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--b2)}
+.dot.on{background:#16a34a;animation:pulse 2s infinite}
+.dot.warn{background:var(--amber)}
+.dot.err{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+.layout{max-width:1200px;margin:0 auto;padding:24px;display:grid;grid-template-columns:1fr 360px;gap:18px}
+.card{background:var(--s);border:1px solid var(--b);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.ch{padding:13px 18px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between}
+.chl{font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.8px}
+.cb{padding:18px}
+
+/* concern strip */
+.cs{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid var(--b)}
+.cdot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.cl{font-size:13px;font-weight:500}
+.cs.l0{background:var(--green-bg)}.cs.l0 .cdot{background:#16a34a}.cs.l0 .cl{color:var(--green)}
+.cs.l1{background:var(--amber-bg)}.cs.l1 .cdot{background:var(--amber)}.cs.l1 .cl{color:var(--amber)}
+.cs.l2{background:#fff7ed}.cs.l2 .cdot{background:#ea580c}.cs.l2 .cl{color:#9a3412}
+.cs.l3{background:var(--red-bg)}.cs.l3 .cdot{background:var(--red);animation:pulse .8s infinite}.cs.l3 .cl{color:var(--red)}
+
+/* guidance */
+.gm{font-family:'Lora',serif;font-size:20px;line-height:1.65;color:var(--t);padding:20px 18px 6px;font-style:italic}
+.gm.empty{font-family:'Inter',sans-serif;font-size:15px;font-style:normal;color:var(--t3)}
+.al{padding:6px 18px 18px;display:flex;flex-direction:column;gap:8px}
+.ai{display:flex;align-items:flex-start;gap:10px;background:var(--s2);border:1px solid var(--b);border-radius:var(--rsm);padding:10px 14px;font-size:14px;color:var(--t2);line-height:1.5;animation:fi .35s ease-out}
+.an{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--teal);min-width:22px;margin-top:1px}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* obs feed */
+.obs-list{max-height:280px;overflow-y:auto}
+.oi{display:flex;align-items:flex-start;gap:10px;padding:11px 18px;border-bottom:1px solid var(--b);animation:fi .3s ease-out}
+.oi:last-child{border-bottom:none}
+.od{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.od.l0{background:#16a34a}.od.l1{background:var(--amber)}.od.l2{background:#ea580c}.od.l3{background:var(--red);animation:pulse .8s infinite}
+.ot{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--t3);min-width:52px;margin-top:2px}
+.ob{flex:1}.otxt{font-size:13px;color:var(--t2);line-height:1.5}
+.flags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.flag{font-size:11px;padding:2px 7px;border-radius:4px;background:var(--s2);border:1px solid var(--b);color:var(--t2)}
+.flag.w1{background:var(--amber-bg);border-color:#fcd9a0;color:var(--amber)}
+.flag.w2{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+.flag.w3{background:var(--red-bg);border-color:#fca5a5;color:var(--red)}
+
+/* mcp */
+.mcp-list{padding:12px 18px;display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto}
+.mc{font-family:'IBM Plex Mono',monospace;font-size:11.5px;background:#1a1714;color:#a0e8d0;border-radius:var(--rsm);padding:10px 13px;white-space:pre-wrap;word-break:break-all;animation:fi .3s ease-out;line-height:1.55}
+.mc .mk{color:#7dd3c8;font-weight:500}
+.mc .mv{color:#e8d5a0}
+.me{font-size:13px;color:var(--t3);font-style:italic;padding:12px 18px}
+
+/* chat */
+.ch-hist{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px 18px}
+.cm{font-size:13px;line-height:1.55;padding:9px 12px;border-radius:var(--rsm)}
+.cm.user{background:var(--teal-bg);color:var(--teal);align-self:flex-end;max-width:88%}
+.cm.agent{background:var(--s2);border:1px solid var(--b);color:var(--t2)}
+.ci-row{display:flex;gap:8px;padding:0 18px 14px}
+.ci{flex:1;background:var(--s2);border:1px solid var(--b2);border-radius:var(--rsm);padding:9px 12px;font-size:13px;font-family:'Inter',sans-serif;color:var(--t);outline:none;resize:none;min-height:40px;transition:border-color .2s}
+.ci:focus{border-color:var(--teal)}
+.cb-btn{background:var(--teal);color:#fff;border:none;border-radius:var(--rsm);padding:9px 14px;font-size:13px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer}
+.cb-btn:hover{background:#156358}
+
+/* stats */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+.st{background:var(--s2);border:1px solid var(--b);border-radius:var(--rsm);padding:12px}
+.sv{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:500;color:var(--t)}
+.sl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-top:3px}
+
+/* escalation */
+.esc{display:none;position:fixed;top:68px;left:50%;transform:translateX(-50%);background:var(--red-bg);border:2px solid var(--red);border-radius:var(--r);padding:16px 22px;z-index:100;max-width:520px;width:calc(100% - 40px);animation:sd .4s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes sd{from{opacity:0;transform:translateX(-50%) translateY(-16px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.esc.show{display:block}
+.et{font-size:14px;font-weight:600;color:var(--red);margin-bottom:5px}
+.em{font-size:13px;color:var(--t2);line-height:1.55}
+.ec{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--t3);font-size:16px;cursor:pointer}
+
+/* sidebar */
+.sb{display:flex;flex-direction:column;gap:16px}
+
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.hpills{display:none}}
+</style>
+</head>
+<body>
+
+<div class="esc" id="esc">
+  <button class="ec" onclick="this.parentElement.classList.remove('show')">✕</button>
+  <div class="et">⚠ Medical attention needed</div>
+  <div class="em" id="escMsg">Escalation triggered.</div>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="lm">🩺</div>
+    <div class="ln">Care<em>Companion</em></div>
+  </div>
+  <div class="hpills">
+    <span class="pill pt">Nemotron-Ultra 253B</span>
+    <span class="pill pt">NIM Vision</span>
+    <span class="pill pa">MCP Tools</span>
+    <span class="pill pg">Ray-Ban Meta</span>
+  </div>
+  <div class="conn">
+    <div class="dot" id="dot"></div>
+    <span id="connLabel">Connecting…</span>
+  </div>
+</header>
+
+<div class="layout">
+  <div style="display:flex;flex-direction:column;gap:16px">
+
+    <!-- Guidance -->
+    <div class="card">
+      <div class="ch">
+        <span class="chl">Live guidance from glasses</span>
+        <span id="gts" style="font-size:11px;color:var(--t3);font-family:'IBM Plex Mono',monospace">—</span>
+      </div>
+      <div class="cs l0" id="cstrip" style="display:none">
+        <div class="cdot"></div>
+        <span class="cl" id="clabel">Calm</span>
+      </div>
+      <div class="gm empty" id="gmsg">Guidance appears here once frames arrive from the glasses.</div>
+      <div class="al" id="alist"></div>
+    </div>
+
+    <!-- Observation feed -->
+    <div class="card">
+      <div class="ch">
+        <span class="chl">Scene observations</span>
+        <span id="ocnt" style="font-size:11px;color:var(--t3);font-family:'IBM Plex Mono',monospace">0 frames</span>
+      </div>
+      <div class="obs-list" id="olist">
+        <div style="padding:16px 18px;color:var(--t3);font-size:13px;font-style:italic">Observations stream here in real time as frames arrive from the glasses.</div>
+      </div>
+    </div>
+
+    <!-- MCP calls -->
+    <div class="card">
+      <div class="ch">
+        <span class="chl">MCP tool calls</span>
+        <span style="font-size:11px;color:var(--t3)">Nemotron-invoked</span>
+      </div>
+      <div class="mcp-list" id="mlist">
+        <div class="me">Tool calls appear here as Nemotron queries care protocols.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Sidebar -->
+  <div class="sb">
+
+    <div class="card">
+      <div class="ch"><span class="chl">Ask CareCompanion</span></div>
+      <div class="ch-hist" id="chist">
+        <div class="cm agent">Hi! I'm watching through the glasses. Ask me anything — "Is this normal?", "What should I watch for?", "What do I do if…"</div>
+      </div>
+      <div class="ci-row">
+        <textarea class="ci" id="cinput" rows="2" placeholder="Type a question…"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();ask()}"></textarea>
+        <button class="cb-btn" onclick="ask()">Ask</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><span class="chl">Session</span></div>
+      <div class="sg">
+        <div class="st"><div class="sv" id="sf">0</div><div class="sl">Frames</div></div>
+        <div class="st"><div class="sv" id="sg2">0</div><div class="sl">Guidance</div></div>
+        <div class="st"><div class="sv" id="st2">0m</div><div class="sl">Session time</div></div>
+        <div class="st"><div class="sv" id="sa">0</div><div class="sl">Alerts</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><span class="chl">Scenario</span></div>
+      <div class="cb" style="padding:14px 18px">
+        <div id="scenarioName" style="font-size:15px;font-weight:600;color:var(--t)">—</div>
+        <div style="font-size:12px;color:var(--t3);margin-top:4px">Change via SCENARIO env var before starting server</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const LEVELS = ['Calm — all looks good','Watch closely','Act now','ESCALATE'];
+const LC = ['l0','l1','l2','l3'];
+const s = {frames:0,guidance:0,alerts:0,start:Date.now()};
+let ws;
+
+function connect(){
+  ws = new WebSocket(`ws://${location.hostname}:8000/ws/dashboard`);
+  ws.onopen  = ()=>setConn('on','Live');
+  ws.onclose = ()=>{ setConn('err','Reconnecting…'); setTimeout(connect,3000); };
+  ws.onerror = ()=>setConn('warn','Error');
+  ws.onmessage = e=>handle(JSON.parse(e.data));
+}
+
+function setConn(c,l){
+  document.getElementById('dot').className='dot '+c;
+  document.getElementById('connLabel').textContent=l;
+}
+
+function handle(m){
+  if(m.type==='status'){
+    document.getElementById('scenarioName').textContent = m.scenario||'—';
+    s.frames = m.frames||0; tick();
+  }
+  if(m.type==='observation'){ s.frames=m.frame_count||s.frames+1; addObs(m); tick(); }
+  if(m.type==='guidance'){ s.guidance++; renderGuidance(m); if(m.tool_calls?.length) renderMCP(m.tool_calls); tick(); }
+  if(m.type==='escalation'){ s.alerts++; showEsc(m.reason); tick(); }
+  if(m.type==='query_response') addChat(m.message,'agent');
+}
+
+function renderGuidance(m){
+  const lv=m.concern_level||0;
+  const cs=document.getElementById('cstrip');
+  cs.style.display='flex'; cs.className='cs '+LC[lv];
+  document.getElementById('clabel').textContent=LEVELS[lv];
+  const gm=document.getElementById('gmsg');
+  gm.className='gm'; gm.textContent=m.message;
+  document.getElementById('gts').textContent=new Date().toLocaleTimeString();
+  const al=document.getElementById('alist'); al.innerHTML='';
+  (m.action_items||[]).forEach((a,i)=>{
+    const el=document.createElement('div'); el.className='ai';
+    el.innerHTML=`<span class="an">0${i+1}</span><span>${a}</span>`;
+    al.appendChild(el);
+  });
+}
+
+function addObs(m){
+  const list=document.getElementById('olist');
+  const ph=list.querySelector('div[style]'); if(ph) ph.remove();
+  const t=new Date(m.timestamp*1000).toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const flags=(m.flags||[]).map(f=>`<span class="flag ${m.concern_level>0?'w'+m.concern_level:''}">${f}</span>`).join('');
+  const el=document.createElement('div'); el.className='oi';
+  el.innerHTML=`<div class="od l${m.concern_level||0}"></div><div class="ot">${t}</div><div class="ob"><div class="otxt">${m.description}</div>${flags?`<div class="flags">${flags}</div>`:''}</div>`;
+  list.insertBefore(el,list.firstChild);
+  if(list.children.length>40) list.removeChild(list.lastChild);
+  document.getElementById('ocnt').textContent=s.frames+' frames';
+}
+
+function renderMCP(calls){
+  const list=document.getElementById('mlist');
+  const empty=list.querySelector('.me'); if(empty) empty.remove();
+  calls.forEach(tc=>{
+    const el=document.createElement('div'); el.className='mc';
+    const r=JSON.stringify(tc.result,null,2);
+    el.innerHTML=`<span class="mk">→ ${tc.tool}</span>\n${JSON.stringify(tc.args,null,2)}\n<span class="mv">← ${r.slice(0,200)}${r.length>200?'…':''}</span>`;
+    list.insertBefore(el,list.firstChild);
+    if(list.children.length>6) list.removeChild(list.lastChild);
+  });
+}
+
+function showEsc(reason){
+  document.getElementById('escMsg').textContent=reason||'Immediate attention required.';
+  document.getElementById('esc').classList.add('show');
+  setTimeout(()=>document.getElementById('esc').classList.remove('show'),30000);
+}
+
+function addChat(text,role){
+  const h=document.getElementById('chist');
+  const el=document.createElement('div'); el.className='cm '+role; el.textContent=text;
+  h.appendChild(el); h.scrollTop=h.scrollHeight;
+}
+
+function ask(){
+  const inp=document.getElementById('cinput');
+  const text=inp.value.trim(); if(!text||!ws||ws.readyState!==1) return;
+  inp.value=''; addChat(text,'user');
+  ws.send(JSON.stringify({type:'query',text}));
+}
+
+function tick(){
+  document.getElementById('sf').textContent=s.frames;
+  document.getElementById('sg2').textContent=s.guidance;
+  document.getElementById('sa').textContent=s.alerts;
+  document.getElementById('st2').textContent=Math.floor((Date.now()-s.start)/60000)+'m';
+}
+
+setInterval(tick,15000);
+connect();
+</script>
+</body>
+</html>
