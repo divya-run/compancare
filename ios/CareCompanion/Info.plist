@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Lets the Meta AI app call back into CareCompanion after registration -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>carecompanion</string>
+			</array>
+		</dict>
+	</array>
+	<!-- Bluetooth link to Ray-Ban Meta glasses -->
+	<key>UISupportedExternalAccessoryProtocols</key>
+	<array>
+		<string>com.meta.ar.wearable</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-peripheral</string>
+		<string>external-accessory</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>CareCompanion streams your glasses camera to provide real-time care guidance.</string>
+	<!-- Meta Wearables Device Access Toolkit. An empty MetaAppID works in Developer Mode. -->
+	<key>MWDAT</key>
+	<dict>
+		<key>AppLinkURLScheme</key>
+		<string>carecompanion://</string>
+		<key>MetaAppID</key>
+		<string></string>
+	</dict>
+</dict>
+</plist>

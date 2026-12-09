@@ -1,7 +1,7 @@
 """
 CareCompanion Backend
 =====================
-Run: NVIDIA_API_KEY=nvapi-... python server.py
+Run: NVIDIA_API_KEY=nvapi-... python backend/server.py
 
 Endpoints:
   POST /frame_b64          — receives JPEG frames from iOS app
@@ -37,7 +37,7 @@ SCENARIOS = {
 }
 SCENARIO_CTX = SCENARIOS.get(SCENARIO, SCENARIOS["chemo"])
 
-# ── MCP tools ──────────────────────────────────────────────────────────────
+# ── Agent tools (function calling) ──────────────────────────────────────────────────────────────
 TOOLS = [
     {"type":"function","function":{
         "name":"lookup_care_protocol",
@@ -175,7 +175,7 @@ concern_level: 0=calm, 1=watch, 2=act now, 3=escalate immediately"""}
     system = """You are CareCompanion, an empathetic AI assistant embedded in a caregiver's smart glasses.
 Your role: make the caregiver feel supported and not alone. Give clear, calm, actionable next steps.
 Affirm their efforts. Flag safety concerns gently but clearly.
-Use the MCP tools to look up protocols and support tips before responding.
+Use the tools to look up protocols and support tips before responding.
 Never overwhelm — one or two key things at a time.
 Speak in second person, warm and calm. Like a supportive senior nurse beside them.
 
@@ -209,7 +209,7 @@ Your final message MUST be JSON only (no markdown, no preamble):
                 result = run_tool(tc.function.name, args)
                 result_obj = json.loads(result)
                 tool_calls_log.append({"tool": tc.function.name, "args": args, "result": result_obj})
-                log.info(f"  MCP → {tc.function.name}({args})")
+                log.info(f"  tool → {tc.function.name}({args})")
                 messages.append({
                     "role": "tool",
                     "tool_call_id": tc.id,
@@ -259,7 +259,8 @@ app = FastAPI(title="CareCompanion")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 # Serve dashboard
-app.mount("/dashboard", StaticFiles(directory="dashboard", html=True), name="dashboard")
+DASHBOARD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dashboard")
+app.mount("/dashboard", StaticFiles(directory=DASHBOARD_DIR, html=True), name="dashboard")
 
 @app.post("/frame_b64")
 async def receive_frame(body: dict):
@@ -269,13 +270,8 @@ async def receive_frame(body: dict):
         asyncio.create_task(process_frame(b64))
     return {"ok": True, "frame_count": frame_count}
 
-@app.post("/ask")
-async def ask(body: dict):
-    """Caregiver asks a free-form question."""
-    question = body.get("message", "")
-    if not question:
-        return {"message": "No question provided."}
-
+async def answer_question(question: str) -> str:
+    """Answer a caregiver's free-form question using recent guidance as context."""
     resp = await client.chat.completions.create(
         model="nvidia/nemotron-ultra-253b-v1",
         messages=[
@@ -287,7 +283,15 @@ async def ask(body: dict):
     )
     answer = resp.choices[0].message.content
     guidance_history.extend([{"role":"user","content":question},{"role":"assistant","content":answer}])
-    return {"message": answer, "action_items": []}
+    return answer
+
+@app.post("/ask")
+async def ask(body: dict):
+    """Caregiver asks a free-form question from the iOS app."""
+    question = body.get("message", "")
+    if not question:
+        return {"message": "No question provided."}
+    return {"message": await answer_question(question), "action_items": []}
 
 @app.websocket("/ws/dashboard")
 async def ws_dashboard(ws: WebSocket):
@@ -296,7 +300,18 @@ async def ws_dashboard(ws: WebSocket):
     await ws.send_text(json.dumps({"type":"status","scenario":SCENARIO,"frames":frame_count}))
     try:
         while True:
-            await ws.receive_text()  # keep alive
+            raw = await ws.receive_text()
+            try:
+                msg = json.loads(raw)
+            except ValueError:
+                continue  # keep-alive or junk
+            if msg.get("type") == "query" and msg.get("text"):
+                try:
+                    answer = await answer_question(msg["text"])
+                except Exception as e:
+                    log.warning(f"query failed: {e}")
+                    answer = "Sorry, I couldn't answer that just now. Please try again."
+                await ws.send_text(json.dumps({"type": "query_response", "message": answer}))
     except WebSocketDisconnect:
         dashboard_ws_clients.discard(ws)
 

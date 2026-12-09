@@ -1,4 +1,4 @@
-# CareCompanion — Complete Setup Guide
+# CareCompanion — Setup Guide
 
 ## What you need (you have all of these)
 - Ray-Ban Meta glasses with Developer Mode enabled
@@ -9,39 +9,13 @@
 
 ---
 
-## PART 1 — iOS App (20 min)
+## PART 1 — iOS App (10 min)
 
-### 1. Clone the DAT SDK sample app
-```bash
-git clone https://github.com/facebook/meta-wearables-dat-ios
-```
+### 1. Open the project
+Open `ios/CareCompanion.xcodeproj` in Xcode 16 or later. Xcode downloads the Meta Wearables DAT SDK
+(`MWDATCore`, `MWDATCamera`) automatically through Swift Package Manager.
 
-### 2. Create a new Xcode project
-- Open Xcode → New Project → iOS → App
-- Product Name: `CareCompanion`
-- Bundle Identifier: `com.yourname.carecompanion`
-- Language: Swift
-- Interface: SwiftUI
-
-### 3. Add the DAT SDK via Swift Package Manager
-- In Xcode: File → Add Package Dependencies
-- Search: `https://github.com/facebook/meta-wearables-dat-ios`
-- Click Add Package
-- Select both `MWDATCore` and `MWDATCamera`
-- Click Add Package
-
-### 4. Replace your project files with the provided Swift files
-Copy these files into your Xcode project (drag into the project navigator):
-- `CareCompanionApp.swift`    → replaces the default App file
-- `GlassesViewModel.swift`   → add to project
-- `ContentView.swift`         → replaces the default ContentView
-
-### 5. Replace Info.plist
-- In Xcode, click Info.plist in the navigator
-- Right-click → Open As → Source Code
-- Replace entire contents with the provided `Info.plist`
-
-### 6. Set your Mac's IP address in GlassesViewModel.swift
+### 2. Set your Mac's IP address in GlassesViewModel.swift
 Find this line:
 ```swift
 private let serverURL = "http://192.168.1.XXX:8000"
@@ -53,19 +27,19 @@ ifconfig | grep "inet 192"
 # You'll see something like: inet 192.168.1.42
 ```
 
-### 7. Set signing
+### 3. Set signing
 - Click the CareCompanion project in Xcode navigator
 - Select CareCompanion target → Signing & Capabilities
 - Check "Automatically manage signing"
 - Set Team to your Apple ID
 
-### 8. Run on your iPhone
+### 4. Run on your iPhone
 - Plug iPhone into Mac via USB
 - Select your iPhone in the Xcode toolbar (top center)
 - Press ▶ Run (Cmd+R)
 - On iPhone: Settings → General → VPN & Device Management → Trust your developer certificate
 
-### 9. Register with Meta AI
+### 5. Register with Meta AI
 - In the CareCompanion app, tap **Register with Meta AI**
 - It opens the Meta AI app — tap **Allow**
 - Come back to CareCompanion
@@ -79,15 +53,14 @@ Your glasses camera is now streaming to the app.
 
 ### 1. Install dependencies
 ```bash
-cd carecompanion/backend
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
 ```
 
 ### 2. Start the server
 ```bash
 export NVIDIA_API_KEY=nvapi-your-key-here
 export SCENARIO=chemo     # or: child, surgery, elderly, palliative
-python server.py
+python backend/server.py
 ```
 
 You'll see:
@@ -144,7 +117,7 @@ http://localhost:8000/dashboard
 2. Tap Start Stream — show glasses feed updating in app
 3. Switch to dashboard on laptop — show live observations arriving
 4. Point glasses at your demo scene (colleague as patient, IV bag, etc.)
-5. Wait 8 seconds — Nemotron guidance appears with MCP tool calls visible
+5. Wait 8 seconds — Nemotron guidance appears with its tool calls visible
 6. Type a question in the chat: "What should I watch for?"
 7. Show the answer
 
